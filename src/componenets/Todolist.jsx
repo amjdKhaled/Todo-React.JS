@@ -16,13 +16,26 @@ import "../style/style.css";
 
 // context
 import { useContext } from "react";
-
 import { TodoContexts } from "../context/TodoContext";
+import { useEffect } from "react";
 
 function Todolist() {
   const { todo, setTodo } = useContext(TodoContexts);
 
   const [inputTodo, setInputTodo] = useState("");
+
+  //this satae for toggle button
+  // all, completed, not-completed
+  const [displayedTodosType ,setDisplayedTodosType] = useState("all");
+
+
+
+
+// this function is used to change the displayed type of todos
+// it will change the value of displayedTodosType based on the toggle button
+function changeDisplayedType(e){
+  setDisplayedTodosType(e.target.value);
+}
 
   function addHandler() {
     const addList = {
@@ -31,21 +44,56 @@ function Todolist() {
       details: "",
       isCompleted: false,
     };
-    setTodo([...todo, addList]);
+    const storageTodo= [...todo, addList]
+    setTodo(storageTodo);
+    localStorage.setItem("todo",JSON.stringify(storageTodo)?? [])
     setInputTodo("");
   }
+  //we use this function to filter the todos based on the displayedTodosType
+  // if displayedTodosType is completed then it will return the completed todos
+  const completedTodos = todo.filter((t)=> {return t.isCompleted})
+  
+//here we are filtering the todos which are not completed
+  // if displayedTodosType is not-completed then it will return the not completed todos
+  const notCompletedTodos = todo.filter((t)=> {return !t.isCompleted})
 
-  function chekchandler(todoid) {}
+  //here we make function for if state 
+  let displaytodos = todo;
 
-  const list = todo.map((t) => {
-    return <Task key={t.id} todo={t} chekchandler={chekchandler} />;
+  // if displayedTodosType is completed, not-completed or all then it will return the respective todos
+  // otherwise it will return all todos
+  if(displayedTodosType == "completed"){
+    displaytodos = completedTodos
+    // if displayedTodosType is not-completed then it will return the not completed todos
+
+  }else if(displayedTodosType == "not-completed"){
+    displaytodos = notCompletedTodos 
+
+    // if displayedTodosType is all then it will return all todos
+  }else{
+    displaytodos = todo;
+  }
+
+
+  const list = displaytodos.map((t) => {
+    return <Task key={t.id} todos={t}  />;
   });
+
+
+  useEffect(()=>{
+    const storageTodos = JSON.parse(localStorage.getItem("todo"))
+    setTodo(storageTodos)
+  },[])
+
+  
   return (
     <>
       <div>
         <Card
           sx={{
             minWidth: 500,
+            maxHeight:"80vh",
+            overflow:"scroll"
           }}
         >
           <CardContent>
@@ -56,19 +104,24 @@ function Todolist() {
               <Divider />
               {/* taggle Button */}
               <ToggleButtonGroup
-                // value={alignment}
+              //here we are using value to control the toggle button
+                value={displayedTodosType}
                 exclusive
-                // onChange={handleAlignment}
+                //here we are using onChange to change the value of toggle button
+                onChange={changeDisplayedType}
                 aria-label="text alignment"
               >
-                <ToggleButton aria-label="left aligned">completed</ToggleButton>
-                <ToggleButton aria-label="centered">not completed</ToggleButton>
-                <ToggleButton aria-label="right aligned">All</ToggleButton>
-              </ToggleButtonGroup>
+                {/* we are changeing value based on this value we connect it by use onChange */}
+                <ToggleButton aria-label="left aligned" value={"completed"}>completed</ToggleButton>
+                <ToggleButton aria-label="centered"  value={"not-completed"}>not completed</ToggleButton>
+                <ToggleButton aria-label="right aligned" value={"all"}>All</ToggleButton>
+              </ToggleButtonGroup >
               {/* ========taggle Button===== */}
             </div>
             {/* Task componenet */}
+            
             {list}
+            
             {/* Task componenet */}
             <Grid container spacing={2} sx={{ marginTop: "10px" }}>
               <Grid item size={8}>
@@ -88,6 +141,7 @@ function Todolist() {
                   onClick={addHandler}
                   className="card"
                   variant="contained"
+                  disabled={inputTodo.length == 0}
                   sx={{
                     width: "100%",
                     height: "100%",
@@ -103,5 +157,6 @@ function Todolist() {
     </>
   );
 }
+
 
 export default Todolist;

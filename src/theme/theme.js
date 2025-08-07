@@ -4,10 +4,10 @@ const theme = createTheme({
   palette: {
     mode: "light", // or 'dark'
     primary: {
-      main: "#FBD4FF", // blue
+      main: "#FBD4FF", 
     },
     secondary: {
-      main: "#CD9CFF", // pink
+      main: "#CD9CFF", 
     },
     background: {
       default: "#DAE0FF", // page background
@@ -21,7 +21,7 @@ const theme = createTheme({
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: "12px", // rounded buttons
+           
         },
       },
     },

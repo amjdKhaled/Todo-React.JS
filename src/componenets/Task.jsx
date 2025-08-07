@@ -15,30 +15,155 @@ import DeleteIcon from "@mui/icons-material/Delete";
 // context
 import { TodoContexts } from "../context/TodoContext";
 
-const Task = () => {
+// dialog
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
+import Button from "@mui/material/Button";
+import TextField from '@mui/material/TextField';
+
+
+
+
+const Task = ({todos}) => {
+
+// context
   const { todo, setTodo } = useContext(TodoContexts);
+
+  // Hooks
+  const [dialogDelete, setDialogDelete] = useState(false);
+  const [dialogUpdate, setDialogUpdate] = useState(false);
+  const [updateTodos , setUpdateTodos] = useState({title: todos.title, details: todos.details});
+
+  // isCompeted to true or false
   function checkclickhandler() {
-    const updateTodos = todo.map((t) => {
-      if (t.id == todo.id) {
+    const iscompleteTodos = todo.map((t) => {
+      if (t.id == todos.id) {
         t.isCompleted = !t.isCompleted;
+        
       }
       return t;
-    });
-    setTodo(updateTodos);
+    }
+  );
+     
+    setTodo(iscompleteTodos);
+    localStorage.setItem("todo",JSON.stringify(iscompleteTodos))
   }
-  // function deleteTodo(id) {
-  //   setTodo(todo.filter((d) => d.id !== id));
-  // }
-  // function updatehandler(id) {
-  //   setTodo(
-  //     todo.map((item) =>
-  //       item.id === id ? { ...item, title: "omer alhawsa" } : item
-  //     )
-  //   );
-  // }
+// isCompeted to true or false
+  function openhandler(){
+    setDialogDelete(true);
+  }
+
+  function closehandler(){
+    setDialogDelete(false);
+  }
+
+    function openUpdatehandler(){
+    setDialogUpdate(true);
+  }
+
+  function closeUpdatehandler(){
+    setDialogUpdate(false);
+  }
+  
+
+  function deleteTask()  {
+   const deletetask = todo.filter((t)=>{
+      return t.id !== todos.id;
+    })
+    setTodo(deletetask);
+    localStorage.setItem("todo",JSON.stringify(deletetask))
+  }
+
+  function updateTask()  {
+   const update = todo.map((t)=>{
+  if(t.id == todos.id){
+    return {...t, title: updateTodos.title, details: updateTodos.details};
+    
+  }else{
+    return t;
+  }
+})
+setTodo(update);
+localStorage.setItem("todo",JSON.stringify(update))
+setDialogUpdate(false);
+  }
 
   return (
     <>
+    {/* ====================update Modl================ */}
+    <Dialog open={dialogUpdate} onClose={closeUpdatehandler}>
+        <DialogTitle>Subscribe</DialogTitle>
+        <DialogContent sx={{ paddingBottom: 0 }}>
+          <DialogContentText>
+            do you want to update this task?
+          </DialogContentText>
+          <form onSubmit={(e) => { e.preventDefault(); updateTask(); }}>
+            <TextField
+              autoFocus
+              required
+              margin="dense"
+              id="name"
+              name="email"
+              label="Task Title"
+              type="text"
+              fullWidth
+              variant="standard"
+              value={updateTodos.title}
+              onChange={(e) => setUpdateTodos({ ...updateTodos, title: e.target.value })}
+              
+            />
+            <TextField
+              autoFocuss
+              required
+              margin="dense"
+              id="name"
+              name="email"
+              label="Details"
+              type="text"
+              fullWidth
+              variant="standard"
+              onChange={(e)=>setUpdateTodos({...updateTodos,details:e.target.value})}
+              value={updateTodos.details}
+            />
+            <DialogActions>
+              <Button onClick={closeUpdatehandler}>Cancel</Button>
+              <Button type="submit"  autoFocus>confilrm</Button>
+            </DialogActions>
+          </form>
+        </DialogContent>
+      </Dialog>
+    {/* ====================update Modl================ */}
+
+
+
+
+    {/* ====================delete modal=============== */}
+      
+      <Dialog
+        open={dialogDelete}
+        onClose={closehandler}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+      >
+        <DialogTitle id="alert-dialog-title">
+          {"Delete Task"}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText id="alert-dialog-description">
+            are you sure you want to delete this task?
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closehandler}>No</Button>
+          <Button autoFocus onClick={deleteTask}>
+            Yes
+          </Button>
+        </DialogActions>
+      </Dialog>
+    {/* ====================delete modal====================== */}
       <Card
         className="card"
         sx={{
@@ -50,26 +175,29 @@ const Task = () => {
         <CardContent>
           <Grid container spacing={2}>
             <Grid item size={8}>
-              <Typography variant="h6">{todo.title}</Typography>
-              <Typography variant="body2">{todo.details}</Typography>
+              <Typography variant="h6" sx={{textDecoration: todo.isCompleted && "line-through"}}>{todos.title}</Typography>
+              <Typography variant="body2" >{todos.details}</Typography>
             </Grid>
             <Grid item size={4}>
-              {/* =====================Buttons========================= */}
 
+            {/* ==================================Buttons================================== */}
+
+            {/* ====================delete Buttn======================= */}
               <IconButton
                 aria-label="delete"
                 className="button"
-                onClick={onclick}
+                onClick={openhandler}
               >
                 <DeleteIcon />
               </IconButton>
-              <IconButton aria-label="delete" className="button">
+                {/* ====================delete Buttn======================= */}
+              <IconButton aria-label="delete" className="button" onClick={openUpdatehandler}>
                 <UpdateIcon />
               </IconButton>
               <IconButton
                 sx={{
-                  color: todo.isCompleted ? "white" : "#CD9CFF",
-                  backgroundColor: todo.isCompleted ? "#CD9CFF" : "white",
+                  color: todos.isCompleted ? "white" : "#CD9CFF",
+                  backgroundColor: todos.isCompleted ? "#CD9CFF" : "white",
                 }}
                 className="button"
                 onClick={() => {
